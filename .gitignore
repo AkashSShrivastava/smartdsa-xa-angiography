@@ -1,0 +1,17 @@
+# --- PATIENT DATA: never commit ---
+*.dcm
+*.DCM
+*.dicom
+DICOMDIR
+*.mp4
+*.zip
+data/
+**/PHI_*
+**/raw/
+# --- build / IDE ---
+target/
+.idea/
+*.iml
+out/
+.flattened-pom.xml
+*.log
