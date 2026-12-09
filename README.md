@@ -25,7 +25,17 @@ It opens an exported angio study, **recognises which runs need subtraction** (DS
 - Cine playback, zoom/pan, window/level, contrast/brightness by right-drag
 - "Hide patient identity" switch (on by default) for teaching and screenshots
 
-## Build & run
+## Install (Windows)
+No Java needed — the installer bundles its own runtime.
+
+1. Download `SmartDSA-<version>.msi` (installer) or `SmartDSA-<version>-portable.zip` (no-install) from the repo's **[Releases](https://github.com/AkashSShrivastava/smartdsa-xa-angiography/releases)** page.
+2. Run the `.msi` and follow the prompts, **or** unzip the portable build and run `SmartDSA.exe`.
+
+> The build is not yet code-signed, so Windows SmartScreen may show "Windows protected your PC". Click **More info ▸ Run anyway**. Code-signing is on the roadmap.
+
+See [docs/packaging.md](docs/packaging.md) to build the installer yourself.
+
+## Build & run (from source)
 Requires **JDK 21+** and Maven 3.9+.
 
 ```bash

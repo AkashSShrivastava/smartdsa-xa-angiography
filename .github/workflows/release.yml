@@ -1,0 +1,91 @@
+name: release
+
+# Builds signed-ready Windows installers on every version tag (v*) and attaches
+# them to a GitHub Release. WiX (for the .msi) is preinstalled on windows runners.
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (e.g. 0.1.0)'
+        required: true
+        default: '0.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Resolve version
+        id: ver
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build obfuscated jar
+        run: mvn -B -ntp -Pobfuscate clean package
+
+      - name: Self-test packaged jar
+        run: java "-Djava.awt.headless=true" -jar smartdsa-app/target/smartdsa.jar --selftest
+
+      - name: Stage jar
+        shell: bash
+        run: |
+          mkdir -p build/stage
+          cp smartdsa-app/target/smartdsa.jar build/stage/
+
+      - name: Build portable app-image
+        run: >
+          jpackage --type app-image --name SmartDSA
+          --app-version ${{ steps.ver.outputs.version }}
+          --icon smartdsa-app/package/smartdsa.ico
+          --input build/stage --main-jar smartdsa.jar
+          --main-class org.smartdsa.app.SmartDsaApp --dest build/dist
+          --vendor "Akash Shekhar Shrivastava" --java-options -Xmx4g
+
+      - name: Zip portable build
+        shell: pwsh
+        run: Compress-Archive -Path build/dist/SmartDSA -DestinationPath build/SmartDSA-${{ steps.ver.outputs.version }}-portable.zip
+
+      - name: Build .msi installer
+        run: >
+          jpackage --type msi --name SmartDSA
+          --app-version ${{ steps.ver.outputs.version }}
+          --icon smartdsa-app/package/smartdsa.ico
+          --input build/stage --main-jar smartdsa.jar
+          --main-class org.smartdsa.app.SmartDsaApp --dest build
+          --vendor "Akash Shekhar Shrivastava" --java-options -Xmx4g
+          --win-dir-chooser --win-menu --win-shortcut --win-menu-group SmartDSA
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: smartdsa-windows-${{ steps.ver.outputs.version }}
+          path: |
+            build/*.msi
+            build/*-portable.zip
+
+      - name: Attach to GitHub Release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/*.msi
+            build/*-portable.zip
+          generate_release_notes: true

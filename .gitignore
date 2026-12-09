@@ -15,3 +15,12 @@ target/
 out/
 .flattened-pom.xml
 *.log
+
+# --- packaging output ---
+build/
+*.msi
+*.exe.zip
+
+# --- NEVER commit: ProGuard de-obfuscation key ---
+proguard_map.txt
+**/proguard_map.txt

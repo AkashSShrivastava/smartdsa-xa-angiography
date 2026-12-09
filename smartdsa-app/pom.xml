@@ -63,4 +63,50 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- mvn -Pobfuscate package : rename org.smartdsa.** in the shaded jar (code protection). -->
+    <profile>
+      <id>obfuscate</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>com.github.wvengen</groupId>
+            <artifactId>proguard-maven-plugin</artifactId>
+            <version>2.7.0</version>
+            <executions>
+              <execution>
+                <phase>package</phase>
+                <goals><goal>proguard</goal></goals>
+              </execution>
+            </executions>
+            <configuration>
+              <injar>smartdsa.jar</injar>
+              <outjar>smartdsa.jar</outjar>
+              <obfuscate>true</obfuscate>
+              <includeDependency>false</includeDependency>
+              <proguardVersion>7.6.0</proguardVersion>
+              <proguardInclude>${project.basedir}/proguard.pro</proguardInclude>
+              <libs>
+                <lib>${java.home}/jmods/java.base.jmod</lib>
+                <lib>${java.home}/jmods/java.desktop.jmod</lib>
+                <lib>${java.home}/jmods/java.datatransfer.jmod</lib>
+                <lib>${java.home}/jmods/java.prefs.jmod</lib>
+                <lib>${java.home}/jmods/java.logging.jmod</lib>
+                <lib>${java.home}/jmods/java.xml.jmod</lib>
+                <lib>${java.home}/jmods/java.sql.jmod</lib>
+              </libs>
+            </configuration>
+            <dependencies>
+              <dependency>
+                <groupId>com.guardsquare</groupId>
+                <artifactId>proguard-base</artifactId>
+                <version>7.6.0</version>
+              </dependency>
+            </dependencies>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
